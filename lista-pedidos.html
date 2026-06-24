@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lista de Pedidos</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/tabler-icons.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #ffffff;
+      --bg-secondary: #f5f5f3;
+      --bg-tertiary: #eeede9;
+      --text: #1a1a18;
+      --text-muted: #6b6b67;
+      --text-hint: #9b9b96;
+      --border: rgba(0,0,0,0.12);
+      --border-hover: rgba(0,0,0,0.22);
+      --accent: #1D9E75;
+      --accent-bg: #E1F5EE;
+      --accent-text: #085041;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1c1a;
+        --bg-secondary: #252522;
+        --bg-tertiary: #2e2e2b;
+        --text: #f0efe9;
+        --text-muted: #a8a89f;
+        --text-hint: #6e6e68;
+        --border: rgba(255,255,255,0.1);
+        --border-hover: rgba(255,255,255,0.2);
+        --accent: #5DCAA5;
+        --accent-bg: #04342C;
+        --accent-text: #9FE1CB;
+      }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-tertiary);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .app-header {
+      margin-bottom: 2rem;
+    }
+
+    .app-header h1 {
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .app-header h1 i { font-size: 22px; color: var(--accent); }
+
+    .app-header p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Card */
+    .card {
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 12px;
+    }
+
+    /* Inputs */
+    input[type=text],
+    input[type=number] {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      background: var(--bg-secondary);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input[type=text]:focus,
+    input[type=number]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(29,158,117,0.12);
+    }
+
+    input::placeholder { color: var(--text-hint); }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Add item row */
+    .add-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .add-row input[type=number] { width: 64px; flex-shrink: 0; }
+    .add-row .input-nome { flex: 2; }
+    .add-row .input-obs { flex: 2; }
+
+    .btn-add {
+      flex-shrink: 0;
+      padding: 9px 14px;
+      background: var(--accent);
+      border: none;
+      border-radius: var(--radius-md);
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.15s;
+    }
+
+    .btn-add:hover { opacity: 0.85; }
+
+    /* Item list */
+    .items-list { display: flex; flex-direction: column; gap: 6px; }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-secondary);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+    }
+
+    .item-qty {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--accent);
+      min-width: 28px;
+    }
+
+    .item-info { flex: 1; }
+    .item-nome { font-size: 14px; color: var(--text); }
+    .item-obs { font-size: 12px; color: var(--text-muted); font-style: italic; }
+
+    .btn-remove {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      color: var(--text-hint);
+      font-size: 17px;
+      padding: 0 2px;
+      line-height: 1;
+      transition: color 0.15s;
+    }
+
+    .btn-remove:hover { color: #E24B4A; }
+
+    .empty-items {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-hint);
+      padding: 16px 0;
+      border: 0.5px dashed var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    /* Generate button */
+    .btn-generate {
+      width: 100%;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 500;
+      font-family: inherit;
+      background: var(--text);
+      color: var(--bg);
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 1rem;
+      transition: opacity 0.15s;
+    }
+
+    .btn-generate:hover { opacity: 0.85; }
+
+    /* Output card */
+    .output-card {
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      display: none;
+    }
+
+    .output-card.visible { display: block; }
+
+    .output-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .output-title {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .output-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .output-actions { display: flex; gap: 8px; align-items: center; }
+
+    .btn-copy, .btn-whatsapp {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-family: inherit;
+      padding: 6px 12px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .btn-copy {
+      background: var(--bg-secondary);
+      border: 0.5px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-whatsapp {
+      background: #25D366;
+      border: none;
+      color: #fff;
+    }
+
+    .btn-copy:hover, .btn-whatsapp:hover { opacity: 0.8; }
+
+    .divider {
+      border: none;
+      border-top: 0.5px solid var(--border);
+      margin: 12px 0;
+    }
+
+    .output-item {
+      display: flex;
+      gap: 10px;
+      padding: 5px 0;
+    }
+
+    .output-item-num {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      min-width: 20px;
+    }
+
+    .output-item-detail { flex: 1; }
+    .output-item-nome { font-size: 14px; color: var(--text); }
+    .output-item-obs { font-size: 12px; color: var(--text-muted); font-style: italic; margin-top: 1px; }
+
+    .output-obs-geral {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--text-muted);
+      padding: 8px 12px;
+      background: var(--bg-secondary);
+      border-radius: var(--radius-md);
+      border: 0.5px solid var(--border);
+    }
+
+    .badge-copied {
+      font-size: 11px;
+      background: var(--accent-bg);
+      color: var(--accent-text);
+      padding: 3px 9px;
+      border-radius: 99px;
+      display: none;
+    }
+
+    .badge-copied.show { display: inline-block; }
+
+    /* Reset button */
+    .btn-reset {
+      margin-top: 10px;
+      background: transparent;
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 14px;
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--text-muted);
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .btn-reset:hover { background: var(--bg-secondary); }
+
+    @media (max-width: 480px) {
+      .info-grid { grid-template-columns: 1fr; }
+      .add-row { flex-wrap: wrap; }
+      .add-row .input-obs { flex-basis: 100%; }
+    }
+
+    .btn-print {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-family: inherit;
+      padding: 6px 12px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: opacity 0.15s;
+      background: var(--bg-secondary);
+      border: 0.5px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-print:hover { opacity: 0.8; }
+
+    /* ===== IMPRESSÃO TÉRMICA 72mm ===== */
+    @media print {
+      @page {
+        size: 72mm auto;
+        margin: 4mm 4mm;
+      }
+
+      * { box-sizing: border-box !important; }
+
+      body {
+        background: #fff !important;
+        color: #000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        font-family: 'Courier New', Courier, monospace !important;
+        font-size: 11px !important;
+        width: 72mm !important;
+      }
+
+      /* Esconde tudo exceto a nota */
+      .container > *:not(#print-area) { display: none !important; }
+      #print-area { display: block !important; width: 100% !important; }
+
+      .nota {
+        width: 100%;
+        padding: 0;
+      }
+
+      .nota-header {
+        text-align: center;
+        border-bottom: 1px dashed #000;
+        padding-bottom: 6px;
+        margin-bottom: 6px;
+      }
+
+      .nota-header .loja {
+        font-size: 13px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .nota-header .titulo {
+        font-size: 12px;
+        font-weight: bold;
+        margin: 4px 0 2px;
+        text-transform: uppercase;
+      }
+
+      .nota-header .meta {
+        font-size: 10px;
+        line-height: 1.5;
+      }
+
+      .nota-divider {
+        border: none;
+        border-top: 1px dashed #000;
+        margin: 5px 0;
+      }
+
+      .nota-item {
+        display: flex;
+        gap: 4px;
+        padding: 2px 0;
+        font-size: 11px;
+        line-height: 1.4;
+      }
+
+      .nota-item .ni-num { min-width: 16px; font-weight: bold; }
+      .nota-item .ni-qty { min-width: 24px; font-weight: bold; }
+      .nota-item .ni-nome { flex: 1; word-break: break-word; }
+
+      .nota-item-obs {
+        padding: 0 0 3px 40px;
+        font-size: 10px;
+        font-style: italic;
+        color: #333;
+      }
+
+      .nota-footer {
+        border-top: 1px dashed #000;
+        margin-top: 6px;
+        padding-top: 6px;
+        font-size: 10px;
+        text-align: center;
+      }
+
+      .nota-obs-geral {
+        border-top: 1px dashed #000;
+        margin-top: 5px;
+        padding-top: 5px;
+        font-size: 10px;
+      }
+
+      .nota-obs-geral strong { display: block; margin-bottom: 2px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="app-header">
+      <h1><i class="ti ti-clipboard-list"></i> Lista de Pedidos</h1>
+      <p>Preencha os dados e adicione os itens do pedido</p>
+    </div>
+
+    <!-- Informações -->
+    <div class="card">
+      <div class="card-title">Informações do pedido</div>
+      <div class="info-grid">
+        <input type="text" id="cliente" placeholder="Nome do cliente" />
+        <input type="text" id="mesa" placeholder="Mesa / número" />
+        <input type="text" id="garcom" placeholder="Garçom (opcional)" />
+        <input type="text" id="hora" placeholder="Horário" />
+      </div>
+    </div>
+
+    <!-- Itens -->
+    <div class="card">
+      <div class="card-title">Itens do pedido</div>
+      <div class="add-row">
+        <input type="number" id="qtd-input" value="1" min="1" placeholder="Qtd" />
+        <input type="text" id="item-input" class="input-nome" placeholder="Nome do item (ex: X-Burguer)" />
+        <input type="text" id="obs-input" class="input-obs" placeholder="Observação (sem cebola...)" />
+        <button class="btn-add" onclick="adicionarItem()" aria-label="Adicionar item">
+          <i class="ti ti-plus"></i>
+        </button>
+      </div>
+      <div class="items-list" id="items-list">
+        <div class="empty-items">Nenhum item adicionado ainda</div>
+      </div>
+    </div>
+
+    <!-- Obs geral -->
+    <div class="card">
+      <div class="card-title">Observação geral</div>
+      <input type="text" id="obs-geral" placeholder="Ex: sem glúten, alergia a frutos do mar..." />
+    </div>
+
+    <!-- Gerar -->
+    <button class="btn-generate" onclick="gerarLista()">
+      <i class="ti ti-file-description"></i> Gerar lista
+    </button>
+
+    <!-- Output -->
+    <div class="output-card" id="output-card">
+      <div class="output-header">
+        <div>
+          <div class="output-title" id="output-title">Pedido</div>
+          <div class="output-meta" id="output-meta"></div>
+        </div>
+        <div class="output-actions">
+          <span class="badge-copied" id="badge-copied">Copiado!</span>
+          <button class="btn-copy" onclick="copiarTexto()">
+            <i class="ti ti-copy" style="font-size:15px"></i> Copiar
+          </button>
+          <button class="btn-print" onclick="imprimirNota()">
+            <i class="ti ti-printer" style="font-size:15px"></i> Imprimir
+          </button>
+          <button class="btn-whatsapp" onclick="abrirWhatsApp()">
+            <i class="ti ti-brand-whatsapp" style="font-size:15px"></i> WhatsApp
+          </button>
+        </div>
+      </div>
+      <hr class="divider" />
+      <div id="output-items"></div>
+      <div id="output-obs-geral"></div>
+      <button class="btn-reset" onclick="resetarTudo()">
+        <i class="ti ti-refresh" style="font-size:14px; vertical-align:-2px; margin-right:4px"></i>Novo pedido
+      </button>
+    </div>
+
+    <!-- Área de impressão (oculta na tela, visível ao imprimir) -->
+    <div id="print-area" style="display:none;"></div>
+  </div>
+
+  <script>
+    // Lista de itens adicionados ao pedido.
+    let items = [];
+
+    // Preenche o campo de hora com o horário atual assim que a página carrega.
+    (function() {
+      const agora = new Date();
+      const h = String(agora.getHours()).padStart(2, '0');
+      const m = String(agora.getMinutes()).padStart(2, '0');
+      document.getElementById('hora').value = h + ':' + m;
+    })();
+
+    // Permite adicionar item pressionando Enter no campo de nome.
+    document.getElementById('item-input').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') adicionarItem();
+    });
+
+    // Também permite adicionar item pressionando Enter no campo de observação.
+    document.getElementById('obs-input').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') adicionarItem();
+    });
+
+    function adicionarItem() {
+      const nome = document.getElementById('item-input').value.trim();
+      const qtd = parseInt(document.getElementById('qtd-input').value) || 1;
+      const obs = document.getElementById('obs-input').value.trim();
+
+      // Não adiciona item sem nome.
+      if (!nome) {
+        document.getElementById('item-input').focus();
+        return;
+      }
+
+      // Salva novo item no array e limpa os campos.
+      items.push({ nome, qtd, obs });
+      document.getElementById('item-input').value = '';
+      document.getElementById('obs-input').value = '';
+      document.getElementById('qtd-input').value = 1;
+
+      renderItems();
+      document.getElementById('item-input').focus();
+    }
+
+    function removerItem(i) {
+      // Remove o item pelo índice e redesenha a lista.
+      items.splice(i, 1);
+      renderItems();
+    }
+
+    function renderItems() {
+      const list = document.getElementById('items-list');
+
+      // Exibe mensagem quando não há itens.
+      if (items.length === 0) {
+        list.innerHTML = '<div class="empty-items">Nenhum item adicionado ainda</div>';
+        return;
+      }
+
+      // Cria o HTML dos itens atuais no pedido.
+      list.innerHTML = items.map((item, i) => `
+        <div class="item-row">
+          <span class="item-qty">${item.qtd}x</span>
+          <div class="item-info">
+            <div class="item-nome">${item.nome}</div>
+            ${item.obs ? `<div class="item-obs">${item.obs}</div>` : ''}
+          </div>
+          <button class="btn-remove" onclick="removerItem(${i})" aria-label="Remover ${item.nome}">
+            <i class="ti ti-x"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function gerarLista() {
+      // Evita gerar pedido vazio.
+      if (items.length === 0) {
+        alert('Adicione pelo menos um item ao pedido.');
+        return;
+      }
+
+      // Recupera informações do formulário.
+      const cliente = document.getElementById('cliente').value.trim() || 'Cliente';
+      const mesa = document.getElementById('mesa').value.trim();
+      const garcom = document.getElementById('garcom').value.trim();
+      const hora = document.getElementById('hora').value.trim();
+      const obsGeral = document.getElementById('obs-geral').value.trim();
+
+      // Atualiza título e meta do cartão de saída.
+      document.getElementById('output-title').textContent = 'Pedido — ' + cliente;
+      const meta = [];
+      if (mesa) meta.push('Mesa ' + mesa);
+      if (garcom) meta.push('Garçom: ' + garcom);
+      if (hora) meta.push(hora);
+      document.getElementById('output-meta').textContent = meta.join(' · ');
+
+      // Monta a lista de itens para exibição.
+      const container = document.getElementById('output-items');
+      container.innerHTML = items.map((item, i) => `
+        <div class="output-item">
+          <span class="output-item-num">${i + 1}.</span>
+          <div class="output-item-detail">
+            <div class="output-item-nome">${item.qtd}x ${item.nome}</div>
+            ${item.obs ? `<div class="output-item-obs">↳ ${item.obs}</div>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      // Exibe observação geral quando existir.
+      const obsEl = document.getElementById('output-obs-geral');
+      if (obsGeral) {
+        obsEl.innerHTML = `<div class="output-obs-geral">📝 ${obsGeral}</div>`;
+      } else {
+        obsEl.innerHTML = '';
+      }
+
+      // Mostra o cartão de saída e rola para ele.
+      const card = document.getElementById('output-card');
+      card.classList.add('visible');
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function montarTexto() {
+      // Gera o texto completo do pedido para copiar ou enviar.
+      const cliente = document.getElementById('cliente').value.trim() || 'Cliente';
+      const mesa = document.getElementById('mesa').value.trim();
+      const garcom = document.getElementById('garcom').value.trim();
+      const hora = document.getElementById('hora').value.trim();
+      const obsGeral = document.getElementById('obs-geral').value.trim();
+
+      let txt = `🍽️ PEDIDO — ${cliente}\n`;
+      if (mesa) txt += `📍 Mesa: ${mesa}\n`;
+      if (garcom) txt += `👤 Garçom: ${garcom}\n`;
+      if (hora) txt += `🕐 Horário: ${hora}\n`;
+      txt += '\n';
+
+      items.forEach((item, i) => {
+        txt += `${i + 1}. ${item.qtd}x ${item.nome}`;
+        if (item.obs) txt += ` (${item.obs})`;
+        txt += '\n';
+      });
+
+      if (obsGeral) txt += `\n📝 Obs: ${obsGeral}`;
+      return txt;
+    }
+
+    function copiarTexto() {
+      // Copia o texto do pedido para a área de transferência.
+      const txt = montarTexto();
+      navigator.clipboard.writeText(txt).then(() => {
+        const badge = document.getElementById('badge-copied');
+        badge.classList.add('show');
+        setTimeout(() => badge.classList.remove('show'), 2000);
+      });
+    }
+
+    function abrirWhatsApp() {
+      // Abre o WhatsApp Web com o pedido já preenchido.
+      const txt = montarTexto();
+      const encoded = encodeURIComponent(txt);
+      window.open('https://wa.me/?text=' + encoded, '_blank');
+    }
+
+    function imprimirNota() {
+      // Gera a nota impressa no formato térmico e chama a janela de impressão.
+      const cliente = document.getElementById('cliente').value.trim() || 'Cliente';
+      const mesa = document.getElementById('mesa').value.trim();
+      const garcom = document.getElementById('garcom').value.trim();
+      const hora = document.getElementById('hora').value.trim();
+      const obsGeral = document.getElementById('obs-geral').value.trim();
+
+      const agora = new Date();
+      const dataStr = agora.toLocaleDateString('pt-BR') + ' ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+      const itensHTML = items.map((item, i) => `
+        <div class="nota-item">
+          <span class="ni-num">${i + 1}.</span>
+          <span class="ni-qty">${item.qtd}x</span>
+          <span class="ni-nome">${item.nome}</span>
+        </div>
+        ${item.obs ? `<div class="nota-item-obs">↳ ${item.obs}</div>` : ''}
+      `).join('');
+
+      const metaLinhas = [];
+      if (mesa) metaLinhas.push(`Mesa: ${mesa}`);
+      if (garcom) metaLinhas.push(`Garçom: ${garcom}`);
+      if (hora) metaLinhas.push(`Pedido às: ${hora}`);
+      metaLinhas.push(`Emitido: ${dataStr}`);
+
+      const html = `
+        <div class="nota">
+          <div class="nota-header">
+            <div class="loja">Restaurante</div>
+            <div class="titulo">Pedido — ${cliente}</div>
+            <div class="meta">${metaLinhas.join('<br>')}</div>
+          </div>
+          <hr class="nota-divider" />
+          ${itensHTML}
+          ${obsGeral ? `
+            <div class="nota-obs-geral">
+              <strong>Observações:</strong>
+              ${obsGeral}
+            </div>
+          ` : ''}
+          <div class="nota-footer">
+            *** Obrigado! ***
+          </div>
+        </div>
+      `;
+
+      document.getElementById('print-area').innerHTML = html;
+      window.print();
+    }
+
+    function resetarTudo() {
+      // Limpa o pedido, reseta o formulário e esconde o resultado.
+      items = [];
+      renderItems();
+      document.getElementById('cliente').value = '';
+      document.getElementById('mesa').value = '';
+      document.getElementById('garcom').value = '';
+      document.getElementById('obs-geral').value = '';
+      const agora = new Date();
+      document.getElementById('hora').value =
+        String(agora.getHours()).padStart(2,'0') + ':' + String(agora.getMinutes()).padStart(2,'0');
+      document.getElementById('output-card').classList.remove('visible');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
